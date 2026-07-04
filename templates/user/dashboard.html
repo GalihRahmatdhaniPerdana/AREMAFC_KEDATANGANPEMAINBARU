@@ -1,0 +1,143 @@
+{% extends "user/base.html" %}
+{% block title %}Dashboard — Sentimen Kedatangan Pemain Baru AREMA FC{% endblock %}
+
+{% block breadcrumb %}Overview{% endblock %}
+
+{% block content %}
+
+<!-- ── BLUE STAT BANNER ─────────────────────────────── -->
+<div class="stat-banner">
+    <div class="stat-item">
+        <div class="s-label">Total Komentar</div>
+        <div class="s-value">{{ total }}</div>
+    </div>
+    <div class="stat-item">
+        <div class="s-label">Sentimen Positif</div>
+        <div class="s-value">{{ positif }}</div>
+    </div>
+    <div class="stat-item">
+        <div class="s-label">Sentimen Netral</div>
+        <div class="s-value">{{ netral }}</div>
+    </div>
+    <div class="stat-item">
+        <div class="s-label">Sentimen Negatif</div>
+        <div class="s-value">{{ negatif }}</div>
+    </div>
+</div>
+
+{% if total == 0 %}
+<div class="card">
+    <div class="card-body">
+        <div class="empty">
+            <div class="e-ico">📂</div>
+            <h5>Belum Ada Data</h5>
+        </div>
+    </div>
+</div>
+{% else %}
+
+<!-- ── CHARTS ───────────────────────────────────────── -->
+<div class="chart-grid">
+    <div class="card">
+        <div class="card-head">
+            <h5>Distribusi Sentimen</h5>
+            <span class="sub">{{ total }} komentar total</span>
+        </div>
+        <div class="card-body">
+            <canvas id="pieChart" height="210"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-head">
+            <h5>Jumlah per Kelas</h5>
+            <span class="sub">Naive Bayes · TF-IDF</span>
+        </div>
+        <div class="card-body">
+            <canvas id="barChart" height="210"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- ── PROPORSI ─────────────────────────────────────── -->
+<div class="card">
+    <div class="card-head">
+        <h5>Proporsi Sentimen</h5>
+        <span class="sub">Persentase dari total data</span>
+    </div>
+    <div class="card-body" style="display:grid; gap:16px;">
+        <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+                <span style="font-weight:500; display:flex; align-items:center; gap:6px;">
+                    <span
+                        style="width:10px;height:10px;border-radius:50%;background:#10B981;display:inline-block;"></span>
+                    Positif
+                </span>
+                <span style="color:#10B981; font-weight:700;">{{ positif }} — {{ pct_pos }}%</span>
+            </div>
+            <div class="prog-wrap">
+                <div class="prog-fill" style="width:{{ pct_pos }}%; background:#10B981;"></div>
+            </div>
+        </div>
+        <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+                <span style="font-weight:500; display:flex; align-items:center; gap:6px;">
+                    <span
+                        style="width:10px;height:10px;border-radius:50%;background:#2563EB;display:inline-block;"></span>
+                    Netral
+                </span>
+                <span style="color:#2563EB; font-weight:700;">{{ netral }} — {{ pct_net }}%</span>
+            </div>
+            <div class="prog-wrap">
+                <div class="prog-fill" style="width:{{ pct_net }}%; background:#2563EB;"></div>
+            </div>
+        </div>
+        <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+                <span style="font-weight:500; display:flex; align-items:center; gap:6px;">
+                    <span
+                        style="width:10px;height:10px;border-radius:50%;background:#EF4444;display:inline-block;"></span>
+                    Negatif
+                </span>
+                <span style="color:#EF4444; font-weight:700;">{{ negatif }} — {{ pct_neg }}%</span>
+            </div>
+            <div class="prog-wrap">
+                <div class="prog-fill" style="width:{{ pct_neg }}%; background:#EF4444;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if total > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labels = ['Positif', 'Netral', 'Negatif'];
+    const vals = [{{ positif }}, {{ netral }}, {{ negatif }}];
+    const clrs = ['#10B981', '#2563EB', '#EF4444'];
+    const lites = ['#ECFDF5', '#EFF6FF', '#FEF2F2'];
+
+    new Chart(document.getElementById('pieChart'), {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data: vals, backgroundColor: clrs, borderWidth: 3, borderColor: '#fff' }] },
+        options: {
+            plugins: { legend: { position: 'bottom', labels: { padding: 18, font: { size: 12, family: 'Inter' }, usePointStyle: true } } },
+            cutout: '62%'
+        }
+    });
+
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: { labels, datasets: [{ data: vals, backgroundColor: lites, borderColor: clrs, borderWidth: 2, borderRadius: 10, borderSkipped: false }] },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#F0F2F8' }, ticks: { font: { family: 'Inter', size: 11 } } },
+                x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

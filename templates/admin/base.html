@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sentimen Kedatangan Pemain Baru AREMA FC{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- ── SIDEBAR ─────────────────────────────────────── -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <img src="{{ url_for('static', filename='img/aremafc.png') }}" alt="Arema FC">
+            <div>
+                <div class="brand-name">Arema FC</div>
+                <div class="brand-sub">Analisis Sentimen Kedatangan Pemain Baru AREMA FC</div>
+            </div>
+        </div>
+
+        <div class="sidebar-nav">
+            <div class="nav-label">Main Menu</div>
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' }}">
+                <span class="ico">📊</span> Dashboard
+            </a>
+            {% if session.get('role') != 'user' %}
+            <a href="{{ url_for('upload') }}" class="{{ 'active' if request.endpoint=='upload' }}">
+                <span class="ico">📁</span> Upload Dataset
+            </a>
+            <a href="{{ url_for('preprocessing') }}" class="{{ 'active' if request.endpoint=='preprocessing' }}">
+                <span class="ico">⚙️</span> Preprocessing
+            </a>
+            {% endif %}
+            <a href="{{ url_for('klasifikasi') }}" class="{{ 'active' if request.endpoint=='klasifikasi' }}">
+                <span class="ico">🧠</span> Klasifikasi
+            </a>
+            <a href="{{ url_for('laporan') }}" class="{{ 'active' if request.endpoint=='laporan' }}">
+                <span class="ico">📈</span> Laporan
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="{{ url_for('logout') }}" class="logout">
+                <span class="ico">🚪</span> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- ── MAIN ────────────────────────────────────────── -->
+    <div class="main">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="topbar-left">
+            </div>
+            <div class="topbar-right">
+                <div class="user-pill">
+                    <div class="user-av">{{ session.get('user','A')[0].upper() }}</div>
+                    {{ session.get('user','Admin') }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="page-body">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for cat, msg in messages %}
+            <div class="alert a-{{ cat }}">
+                {% if cat=='success' %}✅{% elif cat=='danger' %}❌{% else %}ℹ️{% endif %} {{ msg }}
+            </div>
+            {% endfor %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

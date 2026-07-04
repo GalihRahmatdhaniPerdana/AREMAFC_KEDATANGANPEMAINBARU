@@ -1,0 +1,80 @@
+{% extends "admin/base.html" %}
+{% block title %}Report Preprocessing{% endblock %}
+
+{% block breadcrumb %}Report / Preprocessing{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+    <div>
+        <h4 style="margin:0; font-size:17px; font-weight:700; color:#0F1B30;">
+            ⚙️ Preprocessing
+        </h4>
+    </div>
+    <div style="display:flex; gap:10px;">
+        <a href="/report/preprocessing.pdf" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px;
+                  background:#2563EB; color:#fff; border-radius:8px; font-size:12px;
+                  font-weight:600; text-decoration:none;">
+            📄 Download PDF
+        </a>
+        <button onclick="window.print()" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px;
+                       background:#0F1B30; color:#fff; border-radius:8px; font-size:12px;
+                       font-weight:600; border:none; cursor:pointer;">
+            🖨️ Print
+        </button>
+    </div>
+</div>
+
+<!-- Stat Cards -->
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;">
+    <div style="background:#2563EB; border-radius:12px; padding:20px; text-align:center; color:#fff;">
+        <div style="font-size:11px; font-weight:700; letter-spacing:1px; opacity:0.8; margin-bottom:6px;">TOTAL DATA
+        </div>
+        <div style="font-size:36px; font-weight:800;">{{ total }}</div>
+    </div>
+    <div style="background:#2563EB; border-radius:12px; padding:20px; text-align:center; color:#fff;">
+        <div style="font-size:11px; font-weight:700; letter-spacing:1px; opacity:0.8; margin-bottom:6px;">SUDAH DIPROSES
+        </div>
+        <div style="font-size:36px; font-weight:800;">{{ diproses }}</div>
+    </div>
+</div>
+
+<!-- Tabel -->
+<div class="card">
+    <div class="card-head">
+        <h5>📋 Data Preprocessing</h5>
+        <span class="sub">{{ total }} data</span>
+    </div>
+    <div class="tbl-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:50px;">No</th>
+                    <th>Username</th>
+                    <th>Komentar Asli</th>
+                    <th>Bersihkan Text</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td style="text-align:center;">{{ loop.index }}</td>
+                    <td>{{ row.username_ig or '—' }}</td>
+                    <td>{{ row.komentar or '—' }}</td>
+                    <td>
+                        {% if row.clean_text is not none %}
+                            {% if row.clean_text == '' %}
+                                <span style="color:#94A3B8; font-style:italic;">[Komentar kosong]</span>
+                            {% else %}
+                                {{ row.clean_text }}
+                            {% endif %}
+                        {% else %}
+                            <span style="color:#94A3B8; font-style:italic;">Belum dibersihkan</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

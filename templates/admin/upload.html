@@ -1,0 +1,104 @@
+{% extends "admin/base.html" %}
+{% block title %}Upload Dataset{% endblock %}
+
+{% block breadcrumb %}Upload{% endblock %}
+
+{% block content %}
+<div style="display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start;">
+
+    <!-- ── Form Upload ─────────────────────────── -->
+    <div class="card">
+        <div class="card-head">
+            <h5>➕ Tambah Data</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                <input type="hidden" name="mode" value="append">
+                <label for="fileInput">
+                    <div class="upload-zone" id="dropZone">
+                        <div class="up-ico">☁️</div>
+                        <h5>Klik untuk pilih file CSV</h5>
+                        <p id="fileName">Drag & drop atau klik di sini — .csv</p>
+                    </div>
+                </label>
+                <input type="file" name="file" id="fileInput" accept=".csv" style="display:none;" required>
+                <button type="submit" class="btn btn-blue" id="submitBtn"
+                    style="margin-top:16px; width:100%; justify-content:center;">
+                    ➕ Tambah ke Database
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Panel Kanan ─────────────────────────── -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+
+        <!-- Info Data Tersimpan -->
+        <div class="card">
+            <div class="card-head">
+                <h5>📊 Data Tersimpan</h5>
+            </div>
+            <div class="card-body">
+                {% if existing > 0 %}
+                <div style="text-align:center; margin-bottom:24px;">
+                    <div style="font-size:36px; font-weight:800; color:#0F1B30;">{{ existing }}</div>
+                    <div style="font-size:12px; color:#64748B; margin-top:3px;">Total komentar</div>
+                </div>
+
+                <a href="/hapus-data"
+                    onclick="return confirm('Yakin hapus semua {{ existing }} data? Tidak bisa dibatalkan!')" style="display:block; width:100%; padding:10px; border-radius:8px; text-align:center;
+                          background:#FEF2F2; color:#DC2626; border:1.5px solid #FECACA;
+                          font-size:13px; font-weight:600; text-decoration:none;
+                          font-family:Inter,sans-serif; transition:all 0.18s; box-sizing:border-box;"
+                    onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='#FEF2F2'">
+                    🗑️ Hapus Semua Data
+                </a>
+                {% else %}
+                <div style="text-align:center; padding:24px 0; color:#94A3B8;">
+                    <div style="font-size:36px; margin-bottom:10px;">📭</div>
+                    <div style="font-size:13px;">Belum ada data tersimpan</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Panduan -->
+        <div class="card">
+            <div class="card-head">
+                <h5>ℹ️ Panduan</h5>
+            </div>
+            <div class="card-body">
+                <ul style="font-size:12.5px; color:#64748B; line-height:2.1; padding-left:16px;">
+                    <li>Format: <strong>.csv</strong></li>
+                    <li>Kolom wajib:<br>
+                        <code style="font-size:11px; background:#F0F2F8; padding:2px 5px; border-radius:4px;">
+                            Username, Komentar, Waktu, Tipe, clean_text, sentiment
+                        </code>
+                    </li>
+                    <li>File misal : <strong>sentimen.csv</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const fi = document.getElementById('fileInput');
+    const fn = document.getElementById('fileName');
+    const sb = document.getElementById('submitBtn');
+
+    fi.addEventListener('change', () => {
+        if (fi.files.length > 0) {
+            fn.textContent = '✅ ' + fi.files[0].name;
+            fn.style.color = '#10B981';
+        }
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', () => {
+        sb.textContent = '⏳ Mengupload...';
+        sb.disabled = true;
+    });
+</script>
+{% endblock %}

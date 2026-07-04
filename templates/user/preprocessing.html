@@ -1,0 +1,96 @@
+{% extends "user/base.html" %}
+{% block title %}Preprocessing{% endblock %}
+
+{% block breadcrumb %}Hasil Cleaning Teks{% endblock %}
+
+{% block content %}
+
+<div class="stat-banner" style="grid-template-columns: repeat(3,1fr);">
+    <div class="stat-item" style="padding-left:0;">
+        <div class="s-label">Total Data</div>
+        <div class="s-value">{{ total }}</div>
+    </div>
+    <div class="stat-item">
+        <div class="s-label">Sudah Diproses</div>
+        <div class="s-value">{{ diproses }}</div>
+    </div>
+</div>
+
+{% if total == 0 %}
+<div class="card">
+    <div class="card-body">
+        <div class="empty">
+            <div class="e-ico">📂</div>
+            <h5>Belum Ada Data</h5>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-head">
+        <h5>Hasil Preprocessing Teks</h5>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <a href="{{ url_for('download_preprocessing_csv') }}" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px;
+                      background:#059669; color:#fff; border-radius:7px; font-size:12px;
+                      font-weight:600; text-decoration:none; transition:opacity 0.18s;"
+                onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                📊 Download CSV
+            </a>
+            <a href="/report/preprocessing.pdf" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px;
+                      background:#0F1B30; color:#fff; border-radius:7px; font-size:12px;
+                      font-weight:600; text-decoration:none; transition:opacity 0.18s;"
+                onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                📄 Download PDF
+            </a>
+        </div>
+    </div>
+    <div class="tbl-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:46px;">No</th>
+                    <th style="width:130px;">Username</th>
+                    <th>Komentar Asli</th>
+                    <th>Bersihkan Text</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set off = (page-1)*per_page %}
+                {% for row in data %}
+                <tr>
+                    <td style="color:#94A3B8; font-size:12px;">{{ off+loop.index }}</td>
+                    <td style="font-size:12px; color:#64748B;">{{ row.username_ig or '—' }}</td>
+                    <td style="font-size:12.5px; white-space:normal; max-width:280px;">{{ row.komentar or '—' }}</td>
+                    <td style="font-size:12.5px; color:#1D4ED8; white-space:normal;">
+                        {% if row.clean_text is not none %}
+                            {% if row.clean_text == '' %}
+                                <span style="color:#94A3B8; font-style:italic;">[Komentar kosong]</span>
+                            {% else %}
+                                {{ row.clean_text }}
+                            {% endif %}
+                        {% else %}
+                        <span style="color:#94A3B8; font-style:italic;">Belum dibersihkan</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div style="padding:14px 20px; border-top:1px solid #E4E9F2;">
+        <div class="pager">
+            {% if page>1 %}<a href="{{ url_for('preprocessing',page=page-1) }}">‹ Prev</a>
+            {% else %}<span class="pg-off">‹ Prev</span>{% endif %}
+            {% for p in range(1,total_pages+1) %}
+            {% if p==page %}<span class="pg-on">{{ p }}</span>
+            {% elif p<=2 or p>=total_pages-1 or (p>=page-2 and p<=page+2) %}<a
+                    href="{{ url_for('preprocessing',page=p) }}">{{ p }}</a>
+                    {% elif p==3 or p==total_pages-2 %}<span class="pg-off">…</span>{% endif %}
+                    {% endfor %}
+                    {% if page<total_pages %}<a href="{{ url_for('preprocessing',page=page+1) }}">Next ›</a>
+                        {% else %}<span class="pg-off">Next ›</span>{% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

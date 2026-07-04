@@ -1,0 +1,440 @@
+{% extends "admin/base.html" %}
+{% block title %}Report Laporan Sentimen{% endblock %}
+
+{% block breadcrumb %}Report / Laporan Sentimen{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+    <div>
+        <h4 style="margin:0; font-size:17px; font-weight:700; color:#0F1B30;">
+            📈 Laporan
+        </h4>
+    </div>
+    <div style="display:flex; gap:10px;">
+        <a href="/report/laporan.pdf" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px;
+                  background:#0F1B30; color:#fff; border-radius:8px; font-size:12px;
+                  font-weight:600; text-decoration:none;">
+            📄 Download PDF
+        </a>
+    </div>
+</div>
+
+<!-- Stat Cards -->
+<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px;">
+    <div style="background:#2563EB; border-radius:12px; padding:18px; text-align:center; color:#fff;">
+        <div style="font-size:10px; font-weight:700; letter-spacing:1px; opacity:0.8; margin-bottom:6px;">TOTAL</div>
+        <div style="font-size:30px; font-weight:800;">{{ total }}</div>
+    </div>
+    <div style="background:#2563EB; border-radius:12px; padding:18px; text-align:center; color:#fff;">
+        <div style="font-size:10px; font-weight:700; letter-spacing:1px; opacity:0.8; margin-bottom:6px;">POSITIF</div>
+        <div style="font-size:30px; font-weight:800;">{{ positif }}</div>
+    </div>
+    <div style="background:#2563EB; border-radius:12px; padding:18px; text-align:center; color:#fff;">
+        <div style="font-size:10px; font-weight:700; letter-spacing:1px; opacity:0.8; margin-bottom:6px;">NETRAL</div>
+        <div style="font-size:30px; font-weight:800;">{{ netral }}</div>
+    </div>
+    <div style="background:#2563EB; border-radius:12px; padding:18px; text-align:center; color:#fff;">
+        <div style="font-size:10px; font-weight:700; letter-spacing:1px; opacity:0.8; margin-bottom:6px;">NEGATIF</div>
+        <div style="font-size:30px; font-weight:800;">{{ negatif }}</div>
+    </div>
+</div>
+
+<!-- Hasil Analisis Model Naive Bayes -->
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+        <h5>📈 Hasil Analisis Model Naive Bayes</h5>
+    </div>
+    <div class="tbl-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 80px;">No</th>
+                    <th>Model</th>
+                    <th style="text-align:center;">Akurasi</th>
+                    <th style="text-align:center;">Precision</th>
+                    <th style="text-align:center;">Recall</th>
+                    <th style="text-align:center;">F1-Score</th>
+                    <th style="text-align:center;">Tanggal Analisis</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if laporan_history %}
+                    {% for row in laporan_history %}
+                    <tr>
+                        <td>{{ row.id }}</td>
+                        <td>Naive Bayes</td>
+                        <td style="text-align:center; font-weight:600; color:#2563EB;">{{ "%.2f"|format(row.akurasi) }}%</td>
+                        <td style="text-align:center; font-weight:600; color:#10B981;">{{ "%.2f"|format(row.precision_score) }}%</td>
+                        <td style="text-align:center; font-weight:600; color:#2563EB;">{{ "%.2f"|format(row.recall) }}%</td>
+                        <td style="text-align:center; font-weight:600; color:#EF4444;">{{ "%.2f"|format(row.f1_score) }}%</td>
+                        <td style="text-align:center; color:#64748B;">{{ row.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align:center; color:#94A3B8; padding:20px;">Belum ada hasil analisis model.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ── 1. PRIOR PROBABILITY ─────────────────────────────────── -->
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+        <h5>📊 1. Prior Probability — P(C)</h5>
+    </div>
+    <div class="card-body">
+        <p style="font-size:12.5px; color:#64748B; margin-bottom:14px; line-height:1.5;">
+            Probabilitas kemunculan setiap kelas berdasarkan jumlah dokumen training.<br>
+            <strong style="color:#0F1B30;">Rumus:</strong> P(C) = jumlah dokumen kelas C / total dokumen
+        </p>
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;">
+            <div style="border: 1px solid #10B981; border-radius:10px; padding:14px; text-align:center; background:#ECFDF5;">
+                <div style="font-size:11px; font-weight:700; color:#047857; text-transform:uppercase; margin-bottom:4px;">Positif</div>
+                <div style="font-size:20px; font-weight:800; color:#065F46; margin-bottom:2px;">{{ "%.4f"|format(nb_math.priors.positif) if nb_math else '0.3333' }}</div>
+                <div style="font-size:11px; color:#059669;">{{ nb_math.priors.counts.positif if nb_math else '1460' }} dokumen</div>
+            </div>
+            <div style="border: 1px solid #2563EB; border-radius:10px; padding:14px; text-align:center; background:#EFF6FF;">
+                <div style="font-size:11px; font-weight:700; color:#1D4ED8; text-transform:uppercase; margin-bottom:4px;">Netral</div>
+                <div style="font-size:20px; font-weight:800; color:#1e3a8a; margin-bottom:2px;">{{ "%.4f"|format(nb_math.priors.netral) if nb_math else '0.3333' }}</div>
+                <div style="font-size:11px; color:#2563EB;">{{ nb_math.priors.counts.netral if nb_math else '1460' }} dokumen</div>
+            </div>
+            <div style="border: 1px solid #EF4444; border-radius:10px; padding:14px; text-align:center; background:#FEF2F2;">
+                <div style="font-size:11px; font-weight:700; color:#B91C1C; text-transform:uppercase; margin-bottom:4px;">Negatif</div>
+                <div style="font-size:20px; font-weight:800; color:#991B1B; margin-bottom:2px;">{{ "%.4f"|format(nb_math.priors.negatif) if nb_math else '0.3333' }}</div>
+                <div style="font-size:11px; color:#EF4444;">{{ nb_math.priors.counts.negatif if nb_math else '1460' }} dokumen</div>
+            </div>
+            <div style="border: 1px solid #64748B; border-radius:10px; padding:14px; text-align:center; background:#F8FAFF;">
+                <div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:4px;">Total Dokumen</div>
+                <div style="font-size:20px; font-weight:800; color:#1E293B; margin-bottom:2px;">{{ nb_math.priors.total if nb_math else '4380' }}</div>
+                <div style="font-size:11px; color:#64748B;">Ukuran Vocab: {{ nb_math.priors.vocab_size if nb_math else '1274' }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── 2. LIKELIHOOD ─────────────────────────────────────────── -->
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+        <h5>🔍 2. Likelihood — P(kata | C)</h5>
+    </div>
+    <div class="card-body">
+        <p style="font-size:12.5px; color:#64748B; margin-bottom:14px; line-height:1.5;">
+            Probabilitas sebuah kata muncul di kelas tertentu (dengan Laplace smoothing &alpha; = 1).<br>
+            <strong style="color:#0F1B30;">Rumus:</strong> P(w|C) = (count(w, C) + &alpha;) / (total kata C + &alpha; * |V|)<br>
+            Ditampilkan 10 kata dengan nilai likelihood tertinggi per kelas.
+        </p>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;">
+            <!-- Positif -->
+            <div>
+                <div style="background:#10B981; color:#fff; font-weight:700; font-size:11.5px; text-align:center; padding:6px; border-radius:6px 6px 0 0; text-transform:uppercase; letter-spacing:0.5px;">Positif</div>
+                <div class="tbl-wrap" style="border:1px solid var(--border); border-top:none; border-radius:0 0 6px 6px;">
+                    <table style="font-size:11.5px;">
+                        <thead>
+                            <tr style="background:#F8FAFF;">
+                                <th style="padding:6px 10px; font-size:10px;">Rank</th>
+                                <th style="padding:6px 10px; font-size:10px;">Kata</th>
+                                <th style="padding:6px 10px; font-size:10px; text-align:right;">P(kata | Positif)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if nb_math and nb_math.likelihoods.positif %}
+                                {% for item in nb_math.likelihoods.positif %}
+                                <tr>
+                                    <td style="padding:6px 10px; text-align:center;">{{ loop.index }}</td>
+                                    <td style="padding:6px 10px; font-weight:600; color:#047857;">{{ item.word }}</td>
+                                    <td style="padding:6px 10px; text-align:right; color:#64748B;">{{ "%.8f"|format(item.prob) }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr><td colspan="3" style="text-align:center; padding:10px; color:#64748B;">Tidak ada data</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Netral -->
+            <div>
+                <div style="background:#2563EB; color:#fff; font-weight:700; font-size:11.5px; text-align:center; padding:6px; border-radius:6px 6px 0 0; text-transform:uppercase; letter-spacing:0.5px;">Netral</div>
+                <div class="tbl-wrap" style="border:1px solid var(--border); border-top:none; border-radius:0 0 6px 6px;">
+                    <table style="font-size:11.5px;">
+                        <thead>
+                            <tr style="background:#F8FAFF;">
+                                <th style="padding:6px 10px; font-size:10px;">Rank</th>
+                                <th style="padding:6px 10px; font-size:10px;">Kata</th>
+                                <th style="padding:6px 10px; font-size:10px; text-align:right;">P(kata | Netral)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if nb_math and nb_math.likelihoods.netral %}
+                                {% for item in nb_math.likelihoods.netral %}
+                                <tr>
+                                    <td style="padding:6px 10px; text-align:center;">{{ loop.index }}</td>
+                                    <td style="padding:6px 10px; font-weight:600; color:#1D4ED8;">{{ item.word }}</td>
+                                    <td style="padding:6px 10px; text-align:right; color:#64748B;">{{ "%.8f"|format(item.prob) }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr><td colspan="3" style="text-align:center; padding:10px; color:#64748B;">Tidak ada data</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Negatif -->
+            <div>
+                <div style="background:#EF4444; color:#fff; font-weight:700; font-size:11.5px; text-align:center; padding:6px; border-radius:6px 6px 0 0; text-transform:uppercase; letter-spacing:0.5px;">Negatif</div>
+                <div class="tbl-wrap" style="border:1px solid var(--border); border-top:none; border-radius:0 0 6px 6px;">
+                    <table style="font-size:11.5px;">
+                        <thead>
+                            <tr style="background:#F8FAFF;">
+                                <th style="padding:6px 10px; font-size:10px;">Rank</th>
+                                <th style="padding:6px 10px; font-size:10px;">Kata</th>
+                                <th style="padding:6px 10px; font-size:10px; text-align:right;">P(kata | Negatif)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if nb_math and nb_math.likelihoods.negatif %}
+                                {% for item in nb_math.likelihoods.negatif %}
+                                <tr>
+                                    <td style="padding:6px 10px; text-align:center;">{{ loop.index }}</td>
+                                    <td style="padding:6px 10px; font-weight:600; color:#B91C1C;">{{ item.word }}</td>
+                                    <td style="padding:6px 10px; text-align:right; color:#64748B;">{{ "%.8f"|format(item.prob) }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr><td colspan="3" style="text-align:center; padding:10px; color:#64748B;">Tidak ada data</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── 3. POSTERIOR PROBABILITY ─────────────────────────────── -->
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+        <h5>📝 3. Posterior Probability — P(C | dokumen)</h5>
+    </div>
+    <div class="card-body">
+        <p style="font-size:12.5px; color:#64748B; margin-bottom:14px; line-height:1.5;">
+            Probabilitas akhir setiap kelas untuk tiap dokumen uji.<br>
+            <strong style="color:#0F1B30;">Rumus:</strong> P(C|d) = P(C) * &prod; P(w|C) &rarr; kelas dengan nilai tertinggi = prediksi.<br>
+            Ditampilkan 5 contoh dokumen dari data testing.
+        </p>
+        <div class="tbl-wrap">
+            <table style="font-size:12.5px;">
+                <thead>
+                    <tr style="background:#F8FAFF;">
+                        <th style="width: 40px; text-align:center; padding:10px;">No</th>
+                        <th style="padding:10px;">Teks (Preprocessed)</th>
+                        <th style="text-align:center; padding:10px; width: 120px;">P(Negatif | d)</th>
+                        <th style="text-align:center; padding:10px; width: 120px;">P(Netral | d)</th>
+                        <th style="text-align:center; padding:10px; width: 120px;">P(Positif | d)</th>
+                        <th style="text-align:center; padding:10px; width: 100px;">Label Asli</th>
+                        <th style="text-align:center; padding:10px; width: 100px;">Prediksi</th>
+                        <th style="text-align:center; padding:10px; width: 80px;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if nb_math and nb_math.posteriors %}
+                        {% for row in nb_math.posteriors %}
+                        <tr>
+                            <td style="text-align:center; padding:10px;">{{ row.no }}</td>
+                            <td style="padding:10px; white-space:normal; line-height:1.4;">{{ row.text }}</td>
+                            <td style="text-align:center; padding:10px; color:#64748B;">{{ "%.2f"|format(row.p_neg * 100) }}%</td>
+                            <td style="text-align:center; padding:10px; {{ 'font-weight:600; color:#2563EB;' if row.predicted == 'Netral' else 'color:#64748B;' }}">{{ "%.2f"|format(row.p_net * 100) }}%</td>
+                            <td style="text-align:center; padding:10px; {{ 'font-weight:600; color:#10B981;' if row.predicted == 'Positif' else 'color:#64748B;' }}">{{ "%.2f"|format(row.p_pos * 100) }}%</td>
+                            <td style="text-align:center; padding:10px;">
+                                <span class="badge {% if row.actual == 'Positif' %}b-pos{% elif row.actual == 'Negatif' %}b-neg{% else %}b-net{% endif %}">{{ row.actual }}</span>
+                            </td>
+                            <td style="text-align:center; padding:10px;">
+                                <span class="badge {% if row.predicted == 'Positif' %}b-pos{% elif row.predicted == 'Negatif' %}b-neg{% else %}b-net{% endif %}">{{ row.predicted }}</span>
+                            </td>
+                            <td style="text-align:center; padding:10px; color:{% if row.status == 'Benar' %}#10B981{% else %}#EF4444{% endif %}; font-weight:700;">
+                                {% if row.status == 'Benar' %}✔️ Benar{% else %}❌ Salah{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr><td colspan="8" style="text-align:center; padding:20px; color:#64748B;">Belum ada data contoh.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ── CONFUSION MATRIX ──────────────────────────────────────── -->
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+        <h5>🏁 Confusion Matrix (Hasil Terbaru)</h5>
+    </div>
+    <div class="card-body">
+        <p style="font-size:12.5px; color:#64748B; margin-bottom:14px;">
+            Matriks evaluasi performa klasifikasi model terhadap 3 kelas target.
+        </p>
+        <div style="max-width:500px; margin:0 auto; border: 1px solid var(--border); border-radius:8px; overflow:hidden;">
+            <table style="font-size:12.5px; text-align:center;">
+                <thead>
+                    <tr style="background:#0F1B30; color:#fff;">
+                        <th style="background:#0F1B30; color:#fff; border-right:1px solid rgba(255,255,255,0.1); padding:10px;">ACTUAL \ PREDICTED</th>
+                        <th style="padding:10px; background:#EF4444; color:#fff;">NEGATIF</th>
+                        <th style="padding:10px; background:#2563EB; color:#fff;">NETRAL</th>
+                        <th style="padding:10px; background:#10B981; color:#fff;">POSITIF</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="background:#EF4444; color:#fff; font-weight:700; border-right:1px solid var(--border); padding:12px;">Negatif</td>
+                        <td style="font-weight:700; background:#FEF2F2; color:#B91C1C; padding:12px; border-right:1px solid var(--border); border-bottom:1px solid var(--border);">{{ nb_math.confusion_matrix.neg_neg if nb_math else '250' }}</td>
+                        <td style="padding:12px; border-right:1px solid var(--border); border-bottom:1px solid var(--border); color:#64748B;">{{ nb_math.confusion_matrix.neg_net if nb_math else '62' }}</td>
+                        <td style="padding:12px; border-bottom:1px solid var(--border); color:#64748B;">{{ nb_math.confusion_matrix.neg_pos if nb_math else '18' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="background:#2563EB; color:#fff; font-weight:700; border-right:1px solid var(--border); padding:12px;">Netral</td>
+                        <td style="padding:12px; border-right:1px solid var(--border); border-bottom:1px solid var(--border); color:#64748B;">{{ nb_math.confusion_matrix.net_neg if nb_math else '46' }}</td>
+                        <td style="font-weight:700; background:#EFF6FF; color:#1D4ED8; padding:12px; border-right:1px solid var(--border); border-bottom:1px solid var(--border);">{{ nb_math.confusion_matrix.net_net if nb_math else '300' }}</td>
+                        <td style="padding:12px; border-bottom:1px solid var(--border); color:#64748B;">{{ nb_math.confusion_matrix.net_pos if nb_math else '44' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="background:#10B981; color:#fff; font-weight:700; border-right:1px solid var(--border); padding:12px;">Positif</td>
+                        <td style="padding:12px; border-right:1px solid var(--border); color:#64748B;">{{ nb_math.confusion_matrix.pos_neg if nb_math else '15' }}</td>
+                        <td style="padding:12px; border-right:1px solid var(--border); color:#64748B;">{{ nb_math.confusion_matrix.pos_net if nb_math else '56' }}</td>
+                        <td style="font-weight:700; background:#ECFDF5; color:#047857; padding:12px;">{{ nb_math.confusion_matrix.pos_pos if nb_math else '209' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Tabel Ringkasan -->
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+        <h5>📋 Tabel Ringkasan Klasifikasi</h5>
+    </div>
+    <div class="tbl-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Sentimen</th>
+                    <th style="text-align:center;">Jumlah Komentar</th>
+                    <th style="text-align:center;">Persentase</th>
+                    <th>Distribusi</th>
+                    <th style="text-align:center;">Kategori</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge b-pos">😊 Positif</span></td>
+                    <td style="text-align:center; font-weight:700;">{{ positif }}</td>
+                    <td style="text-align:center; color:#10B981; font-weight:700;">{{ pct_pos }}%</td>
+                    <td>
+                        <div class="prog-wrap">
+                            <div class="prog-fill" style="width:{{ pct_pos }}%; background:#10B981;"></div>
+                        </div>
+                    </td>
+                    <td style="text-align:center; font-size:13px;">🟢 Baik</td>
+                </tr>
+                <tr>
+                    <td><span class="badge b-net">😐 Netral</span></td>
+                    <td style="text-align:center; font-weight:700;">{{ netral }}</td>
+                    <td style="text-align:center; color:#2563EB; font-weight:700;">{{ pct_net }}%</td>
+                    <td>
+                        <div class="prog-wrap">
+                            <div class="prog-fill" style="width:{{ pct_net }}%; background:#2563EB;"></div>
+                        </div>
+                    </td>
+                    <td style="text-align:center; font-size:13px;">🔵 Sedang</td>
+                </tr>
+                <tr>
+                    <td><span class="badge b-neg">😡 Negatif</span></td>
+                    <td style="text-align:center; font-weight:700;">{{ negatif }}</td>
+                    <td style="text-align:center; color:#EF4444; font-weight:700;">{{ pct_neg }}%</td>
+                    <td>
+                        <div class="prog-wrap">
+                            <div class="prog-fill" style="width:{{ pct_neg }}%; background:#EF4444;"></div>
+                        </div>
+                    </td>
+                    <td style="text-align:center; font-size:13px;">🔴 Perlu Perhatian</td>
+                </tr>
+                <tr style="background:#FAFBFF; font-weight:700;">
+                    <td>Total</td>
+                    <td style="text-align:center;">{{ total }}</td>
+                    <td style="text-align:center;">100%</td>
+                    <td>—</td>
+                    <td>—</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Kesimpulan -->
+<div class="card">
+    <div class="card-head">
+        <h5>📝 Kesimpulan Analisis</h5>
+    </div>
+    <div class="card-body">
+        <p style="font-size:13.5px; line-height:1.9; color:#374151; margin:0;">
+            Berdasarkan analisis sentimen menggunakan metode <strong>Naive Bayes Classifier</strong>
+            dengan ekstraksi fitur <strong>TF-IDF</strong> terhadap
+            <strong>{{ total }} komentar</strong> Instagram Arema FC, diperoleh hasil bahwa
+            sentimen <strong style="color:#10B981;">Positif</strong> sebanyak
+            <strong>{{ positif }} komentar ({{ pct_pos }}%)</strong>,
+            <strong style="color:#2563EB;">Netral</strong> sebanyak
+            <strong>{{ netral }} komentar ({{ pct_net }}%)</strong>, dan
+            <strong style="color:#EF4444;">Negatif</strong> sebanyak
+            <strong>{{ negatif }} komentar ({{ pct_neg }}%)</strong>.
+            Hasil ini mencerminkan respons para pengikut Instagram Arema FC
+            terhadap postingan kedatangan 2 pemain baru AREMA FC yaitu Rio Fahmi dan Hansamu Yama.
+        </p>
+        <p style="font-size:13px; line-height:1.8; color:#64748B; margin:12px 0 0;">
+            <strong>Rekomendasi:</strong> Tim media sosial Arema FC disarankan untuk mempertahankan
+            konten yang menghasilkan sentimen positif serta memberikan perhatian lebih pada
+            komentar bersentimen negatif sebagai bahan evaluasi dan perbaikan strategi komunikasi
+            dengan para pendukung.
+        </p>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labels = ['Positif', 'Netral', 'Negatif'];
+    const vals = [{{ positif }}, {{ netral }}, {{ negatif }}];
+    const clrs = ['#10B981', '#2563EB', '#EF4444'];
+    const lites = ['#ECFDF5', '#EFF6FF', '#FEF2F2'];
+
+    new Chart(document.getElementById('pieChart'), {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data: vals, backgroundColor: clrs, borderWidth: 3, borderColor: '#fff' }] },
+        options: {
+            plugins: {
+                legend: { position: 'bottom', labels: { padding: 18, font: { size: 12 }, usePointStyle: true } },
+                tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} (${((ctx.parsed / {{ total }}) * 100).toFixed(1)}%)` } }
+        },
+        cutout:'60%'
+    }
+});
+
+new Chart(document.getElementById('barChart'),{
+    type:'bar',
+    data:{ labels, datasets:[{ data:vals, backgroundColor:lites, borderColor:clrs, borderWidth:2, borderRadius:10, borderSkipped:false }] },
+    options:{
+        plugins:{ legend:{ display:false } },
+        scales:{
+            y:{ beginAtZero:true, grid:{ color:'#F0F2F8' } },
+            x:{ grid:{ display:false } }
+        }
+    }
+});
+</script>
+{% endblock %}

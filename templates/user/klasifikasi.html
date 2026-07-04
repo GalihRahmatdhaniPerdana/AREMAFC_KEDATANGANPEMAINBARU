@@ -1,0 +1,170 @@
+{% extends "user/base.html" %}
+{% block title %}Klasifikasi Naive Bayes{% endblock %}
+
+{% block breadcrumb %}Naive Bayes{% endblock %}
+
+{% block content %}
+
+<div class="stat-banner">
+    <div class="stat-item" style="padding-left:0;">
+        <div class="s-label">Total Data</div>
+        <div class="s-value">{{ total }}</div>
+    </div>
+    <div class="stat-item">
+        <div class="s-label">Positif</div>
+        <div class="s-value">{{ positif }}</div>
+    </div>
+    <div class="stat-item">
+        <div class="s-label">Netral</div>
+        <div class="s-value">{{ netral }}</div>
+    </div>
+    <div class="stat-item" style="border-right:none;">
+        <div class="s-label">Negatif</div>
+        <div class="s-value">{{ negatif }}</div>
+    </div>
+</div>
+
+{% if total == 0 %}
+<div class="card">
+    <div class="card-body">
+        <div class="empty">
+            <div class="e-ico">📂</div>
+            <h5>Belum Ada Data</h5>
+        </div>
+    </div>
+</div>
+{% else %}
+
+<div class="card" style="background:#0F1B30; border-color:#0F1B30; margin-bottom:20px;">
+    <div class="card-body" style="display:flex; align-items:center; gap:16px; color:#fff;">
+        <span style="font-size:30px;">🧠</span>
+        <div>
+            <div style="font-size:14px; font-weight:700; margin-bottom:3px;">Multinomial Naive Bayes</div>
+            <div style="font-size:12px; opacity:0.55;">TF-IDF Vectorizer (ngram 1–2) + SMOTE Oversampling · Komentar
+                Instagram Arema FC</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <h5>Hasil Klasifikasi Komentar</h5>
+        <div style="display:flex; align-items:center; gap:10px;">
+
+            <a href="{{ url_for('download_klasifikasi_csv') }}" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px;
+                      background:#059669; color:#fff; border-radius:7px; font-size:12px;
+                      font-weight:600; text-decoration:none; transition:opacity 0.18s;"
+                onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                📊 Download CSV
+            </a>
+            <a href="/report/klasifikasi.pdf" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px;
+                      background:#0F1B30; color:#fff; border-radius:7px; font-size:12px;
+                      font-weight:600; text-decoration:none; transition:opacity 0.18s;"
+                onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                📄 Download PDF
+            </a>
+        </div>
+    </div>
+    <div class="tbl-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:46px;">No</th>
+                    <th style="width:120px;">Username</th>
+                    <th style="width:200px;">Komentar</th>
+                    <th>Case Folding</th>
+                    <th>Tokenizing</th>
+                    <th>Stopword Removal</th>
+                    <th>Stemming</th>
+                    <th style="width:110px; text-align:center;">Klasifikasi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set off = (page-1)*20 %}
+                {% for row in data %}
+                <tr>
+                    <td style="color:#94A3B8; font-size:12px;">{{ off+loop.index }}</td>
+                    <td style="font-size:12px; color:#64748B;">{{ row.username_ig or '—' }}</td>
+                    <td style="font-size:12.5px; white-space:normal; max-width:200px;">{{ row.komentar or '—' }}</td>
+                    
+                    <!-- Case Folding -->
+                    <td style="font-size:12.5px; color:#10B981; white-space:normal; max-width:180px;">
+                        {% if row.case_folding is not none %}
+                            {% if row.case_folding == '' %}
+                            <span style="color:#94A3B8; font-style:italic;">[Komentar kosong]</span>
+                            {% else %}
+                            {{ row.case_folding }}
+                            {% endif %}
+                        {% else %}
+                        <span style="color:#94A3B8; font-style:italic;">Belum diproses</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Tokenizing -->
+                    <td style="font-size:12.5px; color:#F59E0B; white-space:normal; max-width:180px;">
+                        {% if row.tokenizing is not none %}
+                            {% if row.tokenizing == '' %}
+                            <span style="color:#94A3B8; font-style:italic;">[Komentar kosong]</span>
+                            {% else %}
+                            {{ row.tokenizing }}
+                            {% endif %}
+                        {% else %}
+                        <span style="color:#94A3B8; font-style:italic;">Belum diproses</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Stopword Removal -->
+                    <td style="font-size:12.5px; color:#EF4444; white-space:normal; max-width:180px;">
+                        {% if row.stopword_removal is not none %}
+                            {% if row.stopword_removal == '' %}
+                            <span style="color:#94A3B8; font-style:italic;">[Komentar kosong]</span>
+                            {% else %}
+                            {{ row.stopword_removal }}
+                            {% endif %}
+                        {% else %}
+                        <span style="color:#94A3B8; font-style:italic;">Belum diproses</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Stemming -->
+                    <td style="font-size:12.5px; color:#1D4ED8; white-space:normal; max-width:180px;">
+                        {% if row.stemming is not none %}
+                            {% if row.stemming == '' %}
+                            <span style="color:#94A3B8; font-style:italic;">[Komentar kosong]</span>
+                            {% else %}
+                            {{ row.stemming }}
+                            {% endif %}
+                        {% else %}
+                        <span style="color:#94A3B8; font-style:italic;">Belum diproses</span>
+                        {% endif %}
+                    </td>
+
+                    <td style="text-align:center;">
+                        {% if not row.sentiment or row.sentiment=='' %}<span class="badge"
+                            style="background:#E2E8F0; color:#475569;">Belum Diproses</span>
+                        {% elif row.sentiment=='positif' %}<span class="badge b-pos">Positif</span>
+                        {% elif row.sentiment=='negatif' %}<span class="badge b-neg">Negatif</span>
+                        {% else %}<span class="badge b-net">Netral</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div style="padding:14px 20px; border-top:1px solid #E4E9F2;">
+        <div class="pager">
+            {% if page>1 %}<a href="{{ url_for('klasifikasi',page=page-1) }}">‹ Prev</a>
+            {% else %}<span class="pg-off">‹ Prev</span>{% endif %}
+            {% for p in range(1,total_pages+1) %}
+            {% if p==page %}<span class="pg-on">{{ p }}</span>
+            {% elif p<=2 or p>=total_pages-1 or (p>=page-2 and p<=page+2) %}<a
+                    href="{{ url_for('klasifikasi',page=p) }}">{{ p }}</a>
+                    {% elif p==3 or p==total_pages-2 %}<span class="pg-off">…</span>{% endif %}
+                    {% endfor %}
+                    {% if page<total_pages %}<a href="{{ url_for('klasifikasi',page=page+1) }}">Next ›</a>
+                        {% else %}<span class="pg-off">Next ›</span>{% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
